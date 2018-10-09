@@ -1047,6 +1047,8 @@ class CapturedStream {
     if (uncaptured_fd_ != -1) {
       // Restores the original stream.
       fflush(NULL);
+      fsync(fd_);
+      fsync(uncaptured_fd_);
       dup2(uncaptured_fd_, fd_);
       close(uncaptured_fd_);
       uncaptured_fd_ = -1;
@@ -1055,6 +1057,9 @@ class CapturedStream {
     FILE* const file = posix::FOpen(filename_.c_str(), "r");
     const std::string content = ReadEntireFile(file);
     posix::FClose(file);
+
+    GTEST_LOG_(ERROR) << "Content size: " << content.size();
+
     return content;
   }
 
@@ -1075,6 +1080,7 @@ static CapturedStream* g_captured_stdout = NULL;
 // Starts capturing an output stream (stdout/stderr).
 static void CaptureStream(int fd, const char* stream_name,
                           CapturedStream** stream) {
+  GTEST_LOG_(ERROR) << "CaptureStream() " << *stream;
   if (*stream != NULL) {
     GTEST_LOG_(FATAL) << "Only one " << stream_name
                       << " capturer can exist at a time.";

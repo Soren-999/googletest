@@ -64,6 +64,8 @@
 # if GTEST_OS_FUCHSIA
 #  include <lib/fdio/io.h>
 #  include <lib/fdio/spawn.h>
+#  include <lib/fdio/util.h>
+#  include <lib/zx/socket.h>
 #  include <zircon/processargs.h>
 #  include <zircon/syscalls.h>
 #  include <zircon/syscalls/port.h>
@@ -422,6 +424,9 @@ class DeathTestImpl : public DeathTest {
   // case of unexpected codes.
   void ReadAndInterpretStatusByte();
 
+  // Returns stderr output from the child process.
+  virtual std::string GetErrorLogs();
+
  private:
   // The textual content of the code this object is testing.  This class
   // doesn't own this string and should not attempt to delete it.
@@ -444,6 +449,10 @@ class DeathTestImpl : public DeathTest {
   // pipe in read_fd_.
   int write_fd_;
 };
+
+std::string DeathTestImpl::GetErrorLogs() {
+  return GetCapturedStderr();
+}
 
 // Called in the parent process only. Reads the result code of the death
 // test child process via a pipe, interprets it to set the outcome_
@@ -558,7 +567,7 @@ bool DeathTestImpl::Passed(bool status_ok) {
   if (!spawned())
     return false;
 
-  const std::string error_message = GetCapturedStderr();
+  const std::string error_message = GetErrorLogs();
 
   bool success = false;
   Message buffer;
@@ -817,9 +826,10 @@ class FuchsiaDeathTest : public DeathTestImpl {
     GTEST_DEATH_TEST_CHECK_(status == ZX_OK);
   }
 
-  // All of these virtual functions are inherited from DeathTest.
-  virtual int Wait();
-  virtual TestRole AssumeRole();
+  // DeathTestImpl implementation.
+  int Wait() override;
+  TestRole AssumeRole() override;
+  std::string GetErrorLogs() override;
 
  private:
   // The name of the file in which the death test is located.
@@ -827,8 +837,12 @@ class FuchsiaDeathTest : public DeathTestImpl {
   // The line number on which the death test is located.
   const int line_;
 
+  // The stderr data produced by the child process.
+  std::string captured_stderr_;
+
   zx_handle_t child_process_ = ZX_HANDLE_INVALID;
   zx_handle_t port_ = ZX_HANDLE_INVALID;
+  zx::socket stderr_socket_;
 };
 
 // Utility class for accumulating command-line arguments.
@@ -872,40 +886,61 @@ class Arguments {
 // status, or 0 if no child process exists.  As a side effect, sets the
 // outcome data member.
 int FuchsiaDeathTest::Wait() {
+  const int kProcessKey = 0;
+  const int kSocketKey = 1;
+
   if (!spawned())
     return 0;
 
-  // Register to wait for the child process to terminate.
+  // Spin infinitely until the process terminates.
   zx_status_t status_zx;
   status_zx = zx_object_wait_async(child_process_,
+                                port_,
+                                kProcessKey,
+                                ZX_PROCESS_TERMINATED,
+                                ZX_WAIT_ASYNC_ONCE);
+  GTEST_DEATH_TEST_CHECK_(status_zx == ZX_OK);
+  status_zx = zx_object_wait_async(stderr_socket_.get(),
                                    port_,
-                                   0 /* key */,
-                                   ZX_PROCESS_TERMINATED,
-                                   ZX_WAIT_ASYNC_ONCE);
+                                   kSocketKey,
+                                   ZX_SOCKET_READABLE | ZX_SOCKET_PEER_CLOSED,
+                                   ZX_WAIT_ASYNC_REPEATING);
   GTEST_DEATH_TEST_CHECK_(status_zx == ZX_OK);
 
-  // Wait for it to terminate, or an exception to be received.
-  zx_port_packet_t packet;
-  status_zx = zx_port_wait(port_, ZX_TIME_INFINITE, &packet);
-  GTEST_DEATH_TEST_CHECK_(status_zx == ZX_OK);
-
-  if (ZX_PKT_IS_EXCEPTION(packet.type)) {
-    // Process encountered an exception. Kill it directly rather than letting
-    // other handlers process the event.
-    status_zx = zx_task_kill(child_process_);
+  bool process_terminated = false;
+  captured_stderr_.erase();
+  do {
+    zx_port_packet_t packet;
+    status_zx = zx_port_wait(port_, ZX_TIME_INFINITE, &packet);
     GTEST_DEATH_TEST_CHECK_(status_zx == ZX_OK);
 
-    // Now wait for |child_process_| to terminate.
-    zx_signals_t signals = 0;
-    status_zx = zx_object_wait_one(
-        child_process_, ZX_PROCESS_TERMINATED, ZX_TIME_INFINITE, &signals);
-    GTEST_DEATH_TEST_CHECK_(status_zx == ZX_OK);
-    GTEST_DEATH_TEST_CHECK_(signals & ZX_PROCESS_TERMINATED);
-  } else {
-    // Process terminated.
-    GTEST_DEATH_TEST_CHECK_(ZX_PKT_IS_SIGNAL_ONE(packet.type));
-    GTEST_DEATH_TEST_CHECK_(packet.signal.observed & ZX_PROCESS_TERMINATED);
-  }
+    if (packet.key == kProcessKey) {
+      GTEST_LOG_(ERROR) << "Is process";
+      if (ZX_PKT_IS_EXCEPTION(packet.type)) {
+        // Process encountered an exception. Kill it directly rather than letting
+        // other handlers process the event.
+        status_zx = zx_task_kill(child_process_);
+        GTEST_DEATH_TEST_CHECK_(status_zx == ZX_OK);
+      } else {
+        // Process terminated gracefully.
+        GTEST_DEATH_TEST_CHECK_(ZX_PKT_IS_SIGNAL_ONE(packet.type));
+        GTEST_DEATH_TEST_CHECK_(packet.signal.observed & ZX_PROCESS_TERMINATED);
+        process_terminated = true;
+      }
+    } else if (packet.key == kSocketKey) {
+      GTEST_DEATH_TEST_CHECK_(ZX_PKT_IS_SIGNAL_REP(packet.type));
+      GTEST_DEATH_TEST_CHECK_(packet.signal.observed & ZX_SOCKET_READABLE);
+
+      constexpr size_t kBufferSize = 1024;
+      char read_buffer[kBufferSize];
+      size_t bytes_read;
+      status_zx = zx_socket_read(stderr_socket_.get(), 0, read_buffer, kBufferSize, &bytes_read);
+      GTEST_DEATH_TEST_CHECK_(status_zx == ZX_OK);
+      captured_stderr_.append(read_buffer, bytes_read);
+    }
+  } while (!process_terminated);
+
+  GTEST_LOG_(ERROR) << "Death test output: " << captured_stderr_;
 
   ReadAndInterpretStatusByte();
 
@@ -918,7 +953,6 @@ int FuchsiaDeathTest::Wait() {
       nullptr,
       nullptr);
   GTEST_DEATH_TEST_CHECK_(status_zx == ZX_OK);
-
   GTEST_DEATH_TEST_CHECK_(buffer.exited);
   set_status(buffer.return_code);
   return status();
@@ -943,7 +977,6 @@ DeathTest::TestRole FuchsiaDeathTest::AssumeRole() {
     return EXECUTE_TEST;
   }
 
-  CaptureStderr();
   // Flush the log buffers since the log streams are shared with the child.
   FlushInfoLog();
 
@@ -970,15 +1003,36 @@ DeathTest::TestRole FuchsiaDeathTest::AssumeRole() {
   set_read_fd(status);
 
   // Set the pipe handle for the child.
-  fdio_spawn_action_t add_handle_action = {};
-  add_handle_action.action = FDIO_SPAWN_ACTION_ADD_HANDLE;
-  add_handle_action.h.id = PA_HND(type, kFuchsiaReadPipeFd);
-  add_handle_action.h.handle = child_pipe_handle;
+  fdio_spawn_action_t spawn_actions[2] = {};
+  fdio_spawn_action_t* add_handle_action = &spawn_actions[0];
+  add_handle_action->action = FDIO_SPAWN_ACTION_ADD_HANDLE;
+  add_handle_action->h.id = PA_HND(type, kFuchsiaReadPipeFd);
+  add_handle_action->h.handle = child_pipe_handle;
+
+  // Create a socket pair will be used to receive the child process' stderr.
+  zx::socket stderr_producer_socket;
+  status =
+      zx::socket::create(0, &stderr_producer_socket, &stderr_socket_);
+  GTEST_DEATH_TEST_CHECK_(status >= 0);
+  int stderr_producer_fd;
+  zx_handle_t producer_handle = stderr_producer_socket.release();
+  uint32_t producer_handle_type = PA_FDIO_SOCKET;
+  status =
+      fdio_create_fd(&producer_handle, &producer_handle_type, 1, &stderr_producer_fd);
+  GTEST_DEATH_TEST_CHECK_(status >= 0);
+
+  // Make the stderr socket nonblocking.
+  fcntl(stderr_producer_fd, F_SETFL, 0);
+
+  fdio_spawn_action_t* add_stderr_action = &spawn_actions[1];
+  add_stderr_action->action = FDIO_SPAWN_ACTION_CLONE_FD;
+  add_stderr_action->fd.local_fd = stderr_producer_fd;
+  add_stderr_action->fd.target_fd = STDERR_FILENO;
 
   // Spawn the child process.
   status = fdio_spawn_etc(ZX_HANDLE_INVALID, FDIO_SPAWN_CLONE_ALL,
-                          args.Argv()[0], args.Argv(), nullptr, 1,
-                          &add_handle_action, &child_process_, nullptr);
+                          args.Argv()[0], args.Argv(), nullptr, 2,
+                          spawn_actions, &child_process_, nullptr);
   GTEST_DEATH_TEST_CHECK_(status == ZX_OK);
 
   // Create an exception port and attach it to the |child_process_|, to allow
@@ -991,6 +1045,10 @@ DeathTest::TestRole FuchsiaDeathTest::AssumeRole() {
 
   set_spawned(true);
   return OVERSEE_TEST;
+}
+
+std::string FuchsiaDeathTest::GetErrorLogs() {
+  return captured_stderr_;
 }
 
 #else  // We are neither on Windows, nor on Fuchsia.
