@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "key": {
+        "uuid": "6ef25875_776dc92e",
+        "filename": "googletest/src/gtest-death-test.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 928,
+      "author": {
+        "id": 1001385
+      },
+      "writtenOn": "2018-10-12T18:46:15Z",
+      "side": 1,
+      "message": "This will cause us to exit the loop, so if we happen to see the process-terminated packet _before_ we finish reading from stderr_socket_ then we\u0027ll miss data, won\u0027t we?",
+      "range": {
+        "startLine": 928,
+        "startChar": 8,
+        "endLine": 928,
+        "endChar": 33
+      },
+      "revId": "7b8f0c71c44b08c6474101ef79dfc2d6ec4a2cd0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "54167d22_9b3a44de",
+        "filename": "googletest/src/gtest-death-test.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 1043,
+      "author": {
+        "id": 1001385
+      },
+      "writtenOn": "2018-10-12T18:46:15Z",
+      "side": 1,
+      "message": "Can we remove this call, and see whether the issue seems to repro without the exception-port handler added?",
+      "range": {
+        "startLine": 1042,
+        "startChar": 0,
+        "endLine": 1043,
+        "endChar": 58
+      },
+      "revId": "7b8f0c71c44b08c6474101ef79dfc2d6ec4a2cd0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba",
+      "unresolved": true
+    },
+    {
+      "key": {
+        "uuid": "fb4c5c89_cc865ba6",
+        "filename": "googletest/src/gtest-death-test.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 1044,
+      "author": {
+        "id": 1001385
+      },
+      "writtenOn": "2018-10-12T18:46:15Z",
+      "side": 1,
+      "message": "Oh, ouch... I got this implementation wrong; we need to (1) create a job, (2) bind to the exception port on the job and (3) spawn the child process, otherwise in the case of a crashy child-process, the exception-port binding is racey.\n\nThis might explain why the issue only affects very fast-running death-tests - the test may be crashing before the exception port has been attached.",
+      "range": {
+        "startLine": 1038,
+        "startChar": 0,
+        "endLine": 1044,
+        "endChar": 43
+      },
+      "revId": "7b8f0c71c44b08c6474101ef79dfc2d6ec4a2cd0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba",
+      "unresolved": true
+    }
+  ]
+}
