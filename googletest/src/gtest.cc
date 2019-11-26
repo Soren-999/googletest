@@ -33,6 +33,9 @@
 #include "gtest/gtest.h"
 #include "gtest/internal/custom/gtest.h"
 #include "gtest/gtest-spi.h"
+#include "base/logging.h"
+
+// #include <android/log.h>
 
 #include <ctype.h>
 #include <math.h>
@@ -2499,19 +2502,24 @@ void Test::Run() {
 
   internal::UnitTestImpl* const impl = internal::GetUnitTestImpl();
   impl->os_stack_trace_getter()->UponLeavingGTest();
+  LOG(ERROR) << "Test::Run1";
   internal::HandleExceptionsInMethodIfSupported(this, &Test::SetUp, "SetUp()");
+  LOG(ERROR) << "Test::Run2";
   // We will run the test only if SetUp() was successful and didn't call
   // GTEST_SKIP().
   if (!HasFatalFailure() && !IsSkipped()) {
     impl->os_stack_trace_getter()->UponLeavingGTest();
+    LOG(ERROR) << "Test::Run3";
     internal::HandleExceptionsInMethodIfSupported(
         this, &Test::TestBody, "the test body");
+    LOG(ERROR) << "Test::Run4";
   }
 
   // However, we want to clean up as much as possible.  Hence we will
   // always call TearDown(), even if SetUp() or the test body has
   // failed.
   impl->os_stack_trace_getter()->UponLeavingGTest();
+    LOG(ERROR) << "Test::Run5";
   internal::HandleExceptionsInMethodIfSupported(
       this, &Test::TearDown, "TearDown()");
 }
@@ -2680,7 +2688,9 @@ void TestInfo::Run() {
   if (!Test::HasFatalFailure() && !Test::IsSkipped()) {
     // This doesn't throw as all user code that can throw are wrapped into
     // exception handling code.
+    LOG(ERROR) << "TestInfo::Run1";
     test->Run();
+    LOG(ERROR) << "TestInfo::Run2";
   }
 
   if (test != nullptr) {
@@ -2793,6 +2803,7 @@ void TestSuite::AddTestInfo(TestInfo* test_info) {
 // Runs every test in this TestSuite.
 void TestSuite::Run() {
   if (!should_run_) return;
+  LOG(ERROR) << "TestSuite::Run1";
 
   internal::UnitTestImpl* const impl = internal::GetUnitTestImpl();
   impl->set_current_test_suite(this);
@@ -2811,7 +2822,9 @@ void TestSuite::Run() {
       this, &TestSuite::RunSetUpTestSuite, "SetUpTestSuite()");
 
   start_timestamp_ = internal::GetTimeInMillis();
+  LOG(ERROR) << "TestSuite::Run2";
   for (int i = 0; i < total_test_count(); i++) {
+    LOG(ERROR) << "TestSuite::Run3";
     GetMutableTestInfo(i)->Run();
   }
   elapsed_time_ = internal::GetTimeInMillis() - start_timestamp_;
@@ -2828,6 +2841,7 @@ void TestSuite::Run() {
 #endif  //  GTEST_REMOVE_LEGACY_TEST_CASEAPI
 
   impl->set_current_test_suite(nullptr);
+    LOG(ERROR) << "TestSuite::Run4";
 }
 
 // Clears the results of all tests in this test suite.
@@ -5226,6 +5240,10 @@ static void TearDownEnvironment(Environment* env) { env->TearDown(); }
 // All other functions called from RunAllTests() may safely assume that
 // parameterized tests are ready to be counted and run.
 bool UnitTestImpl::RunAllTests() {
+  LOG(ERROR) << "googletest--asdf0\n";
+    //__android_log_print(ANDROID_LOG_ERROR, "TRACKERS", "%s", "googletest--asdf0\n");
+
+    fprintf(stderr, "googletest--asdf0\n");
   // True if and only if Google Test is initialized before RUN_ALL_TESTS() is
   // called.
   const bool gtest_is_initialized_before_run_all_tests = GTestIsInitialized();
@@ -5308,12 +5326,18 @@ bool UnitTestImpl::RunAllTests() {
     // Tells the unit test event listeners that the tests are about to start.
     repeater->OnTestIterationStart(*parent_, i);
 
+    fprintf(stderr, "googletest--asdf1\n");
+  LOG(ERROR) << "googletest--asdf1\n";
+
     // Runs each test suite if there is at least one test to run.
     if (has_tests_to_run) {
       // Sets up all environments beforehand.
       repeater->OnEnvironmentsSetUpStart(*parent_);
+  LOG(ERROR) << "googletest--asdf1.1\n";
       ForEach(environments_, SetUpEnvironment);
+  LOG(ERROR) << "googletest--asdf1.2\n";
       repeater->OnEnvironmentsSetUpEnd(*parent_);
+  LOG(ERROR) << "googletest--asdf1.3\n";
 
       // Runs the tests only if there was no fatal failure or skip triggered
       // during global set-up.
@@ -5332,10 +5356,13 @@ bool UnitTestImpl::RunAllTests() {
         }
         fflush(stdout);
       } else if (!Test::HasFatalFailure()) {
+        int a = 0;
         for (int test_index = 0; test_index < total_test_suite_count();
              test_index++) {
+          ++a;
           GetMutableSuiteCase(test_index)->Run();
         }
+  LOG(ERROR) << "googletest--asdf1.6 " << "tests skipped: " << a;
       }
 
       // Tears down all environments in reverse order afterwards.
@@ -5344,6 +5371,8 @@ bool UnitTestImpl::RunAllTests() {
                     TearDownEnvironment);
       repeater->OnEnvironmentsTearDownEnd(*parent_);
     }
+  LOG(ERROR) << "googletest--asdf2\n";
+    fprintf(stderr, "googletest--asdf2\n");
 
     elapsed_time_ = GetTimeInMillis() - start;
 
@@ -5355,6 +5384,8 @@ bool UnitTestImpl::RunAllTests() {
       failed = true;
     }
 
+  LOG(ERROR) << "googletest--asdf3\n";
+    fprintf(stderr, "googletest--asdf3\n");
     // Restores the original test order after the iteration.  This
     // allows the user to quickly repro a failure that happens in the
     // N-th iteration without repeating the first (N - 1) iterations.
@@ -5385,6 +5416,8 @@ bool UnitTestImpl::RunAllTests() {
 #endif  // GTEST_FOR_GOOGLE_
   }
 
+  LOG(ERROR) << "googletest--asdf4\n";
+    fprintf(stderr, "googletest--asdf4\n");
   return !failed;
 }
 
