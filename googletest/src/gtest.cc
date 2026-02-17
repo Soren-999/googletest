@@ -885,7 +885,13 @@ class PositiveAndNegativeUnitTestFilter {
   // and does not match the negative filter.
   bool MatchesTest(const std::string& test_suite_name,
                    const std::string& test_name) const {
-    return MatchesName(test_suite_name + "." + test_name);
+    std::string complete_name;
+    complete_name.reserve(test_suite_name.size()+1+test_name.size());
+    complete_name.append(test_suite_name);
+    complete_name.append(".");
+    complete_name.append(test_name);
+    
+    return MatchesName(complete_name);
   }
 
   // Returns true if and only if name matches the positive filter and does not
