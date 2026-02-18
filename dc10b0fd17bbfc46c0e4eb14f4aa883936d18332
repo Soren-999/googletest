@@ -16,6 +16,24 @@
       "message": "Is this ever at risk of overflowing?",
       "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4d050bd2_cbe86203",
+        "filename": "googletest/src/gtest.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 889,
+      "author": {
+        "id": 4611310
+      },
+      "writtenOn": "2026-02-18T17:16:32Z",
+      "side": 1,
+      "message": "size_t is an unsigned integer, with at least 32 bits. I think it is really unlikely to reach overflow",
+      "parentUuid": "a3bebc24_97c0a0f1",
+      "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }
