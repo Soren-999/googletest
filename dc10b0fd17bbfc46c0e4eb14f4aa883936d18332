@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a5a10826_0aca1a7c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 4611310
+      },
+      "writtenOn": "2026-02-18T20:54:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c30e795a_a6e4a51d",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 37
+      },
+      "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2a431d54_c2418b85",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-02-18T19:11:50Z",
       "side": 1,
       "message": "\"Replace str concatenation, instead of using operation+ ...\"",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 10,
+        "endChar": 11
+      },
+      "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "21e151ec_a8336553",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 4611310
+      },
+      "writtenOn": "2026-02-18T20:54:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2a431d54_c2418b85",
       "range": {
         "startLine": 9,
         "startChar": 0,
@@ -77,6 +125,24 @@
       "writtenOn": "2026-02-18T20:30:51Z",
       "side": 1,
       "message": "Agreed. A bit more of context would be helpful. :)",
+      "parentUuid": "1beddedd_d34eea4e",
+      "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e1f066e6_1f0a5cf8",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 4611310
+      },
+      "writtenOn": "2026-02-18T20:54:38Z",
+      "side": 1,
+      "message": "Acknowledged",
       "parentUuid": "1beddedd_d34eea4e",
       "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
@@ -158,6 +224,48 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1233d261_362b2bd0",
+        "filename": "googletest/src/gtest.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 889,
+      "author": {
+        "id": 4611310
+      },
+      "writtenOn": "2026-02-18T20:54:38Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "0e7997fa_2a67c5fc",
+      "range": {
+        "startLine": 889,
+        "startChar": 18,
+        "endLine": 889,
+        "endChar": 25
+      },
+      "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2ad114c5_71410b32",
+        "filename": "googletest/src/gtest.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 889,
+      "author": {
+        "id": 4611310
+      },
+      "writtenOn": "2026-02-18T20:54:38Z",
+      "side": 1,
+      "message": "I don\u0027t think that make much difference, first because size_t should be able to store the size of any string as described in https://en.cppreference.com/w/c/types/size_t.html\n\u003e size_t can store the maximum size of a theoretically possible object of any type (including array).\nAn second because std::string::reserve takes as argument a size_t anyways, see: https://cplusplus.com/reference/string/string/reserve/",
+      "parentUuid": "0fd76ff3_7108db25",
+      "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "05681d6b_843b0dda",
@@ -171,6 +279,30 @@
       "writtenOn": "2026-02-18T19:19:18Z",
       "side": 1,
       "message": "Finally, my suggestion would be use `absl::StrCat()`\n\nAs I mentioned above we might want to avoid allocating mem too many times. And the good thing is there\u0027s already a function that does that and its internal:)",
+      "range": {
+        "startLine": 890,
+        "startChar": 4,
+        "endLine": 892,
+        "endChar": 36
+      },
+      "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6c99b95a_cb9eb0b8",
+        "filename": "googletest/src/gtest.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 892,
+      "author": {
+        "id": 4611310
+      },
+      "writtenOn": "2026-02-18T20:54:38Z",
+      "side": 1,
+      "message": "That was my first thought however the library for it is included conditionally\n```\n#ifdef GTEST_HAS_ABSL\n...\n#include \"absl/strings/str_cat.h\"\n...\n#endif  // GTEST_HAS_ABSL\n```\n\nSo I wanted to avoid the scenario when the library is not available to use StrCat",
+      "parentUuid": "05681d6b_843b0dda",
       "range": {
         "startLine": 890,
         "startChar": 4,
