@@ -268,6 +268,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "952351a8_d1e643d8",
+        "filename": "googletest/src/gtest.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 889,
+      "author": {
+        "id": 4497136
+      },
+      "writtenOn": "2026-02-18T21:15:46Z",
+      "side": 1,
+      "message": "It _does_ make a difference... we are handling sizes and we need to make sure we are using the maximum size possible. Specially when handling *memory* in a _secure_ way\n\n```\nstd::string StrCat(const AlphaNum\u0026 a, const AlphaNum\u0026 b) {\n  std::string result;\n  // Use uint64_t to prevent size_t overflow. We assume it is not possible for\n  // in memory strings to overflow a uint64_t.\n  constexpr uint64_t kMaxSize \u003d uint64_t{std::numeric_limits\u003csize_t\u003e::max()};\n  const uint64_t result_size \u003d\n      static_cast\u003cuint64_t\u003e(a.size()) + static_cast\u003cuint64_t\u003e(b.size());\n...\n}\n```",
+      "parentUuid": "2ad114c5_71410b32",
+      "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "05681d6b_843b0dda",
         "filename": "googletest/src/gtest.cc",
         "patchSetId": 3
@@ -303,6 +321,30 @@
       "side": 1,
       "message": "That was my first thought however the library for it is included conditionally\n```\n#ifdef GTEST_HAS_ABSL\n...\n#include \"absl/strings/str_cat.h\"\n...\n#endif  // GTEST_HAS_ABSL\n```\n\nSo I wanted to avoid the scenario when the library is not available to use StrCat",
       "parentUuid": "05681d6b_843b0dda",
+      "range": {
+        "startLine": 890,
+        "startChar": 4,
+        "endLine": 892,
+        "endChar": 36
+      },
+      "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "78154c82_b3ff8bd4",
+        "filename": "googletest/src/gtest.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 892,
+      "author": {
+        "id": 4497136
+      },
+      "writtenOn": "2026-02-18T21:15:46Z",
+      "side": 1,
+      "message": "check if `GTEST_HAS_ABSL` definition is widely used\n\nIf there are a few cases where we are _not_ compiling the source file without `GTEST_HAS_ABSL` then we can put\n\n#ifdef GTEST_HAS_ABSL\n    absl::StrCat(...)\n#else\n     // leave it as it is on current branch\n#endif",
+      "parentUuid": "6c99b95a_cb9eb0b8",
       "range": {
         "startLine": 890,
         "startChar": 4,
