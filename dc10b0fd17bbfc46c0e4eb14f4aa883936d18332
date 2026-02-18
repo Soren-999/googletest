@@ -115,6 +115,52 @@
       "parentUuid": "4d050bd2_cbe86203",
       "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0e7997fa_2a67c5fc",
+        "filename": "googletest/src/gtest.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 889,
+      "author": {
+        "id": 4497136
+      },
+      "writtenOn": "2026-02-18T19:19:18Z",
+      "side": 1,
+      "message": "Something iteresting happens when using this function.\n\nA normal approach, which is using operator+ might lead to a very _slow_ solution. Because it allocates on and on memory on the heap.\n\nwith `reserve` we avoid doing that. We allocate once a chunk of memory on the heap, and we erase many occurrences for expensive operations.",
+      "range": {
+        "startLine": 889,
+        "startChar": 18,
+        "endLine": 889,
+        "endChar": 25
+      },
+      "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "05681d6b_843b0dda",
+        "filename": "googletest/src/gtest.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 892,
+      "author": {
+        "id": 4497136
+      },
+      "writtenOn": "2026-02-18T19:19:18Z",
+      "side": 1,
+      "message": "Finally, my suggestion would be use `absl::StrCat()`\n\nAs I mentioned above we might want to avoid allocating mem too many times. And the good thing is there\u0027s already a function that does that and its internal:)",
+      "range": {
+        "startLine": 890,
+        "startChar": 4,
+        "endLine": 892,
+        "endChar": 36
+      },
+      "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }
