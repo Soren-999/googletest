@@ -302,6 +302,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bba93d59_e331e65d",
+        "filename": "googletest/src/gtest.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 889,
+      "author": {
+        "id": 4611310
+      },
+      "writtenOn": "2026-02-19T00:41:21Z",
+      "side": 1,
+      "message": "With the change in approach this discussion can be closed.",
+      "parentUuid": "952351a8_d1e643d8",
+      "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "05681d6b_843b0dda",
@@ -363,6 +381,30 @@
       "side": 1,
       "message": "check if `GTEST_HAS_ABSL` definition is widely used\n\nIf there are a few cases where we are _not_ compiling the source file without `GTEST_HAS_ABSL` then we can put\n\n#ifdef GTEST_HAS_ABSL\n    absl::StrCat(...)\n#else\n     // leave it as it is on current branch\n#endif",
       "parentUuid": "6c99b95a_cb9eb0b8",
+      "range": {
+        "startLine": 890,
+        "startChar": 4,
+        "endLine": 892,
+        "endChar": 36
+      },
+      "revId": "dc10b0fd17bbfc46c0e4eb14f4aa883936d18332",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "38e622de_608535d0",
+        "filename": "googletest/src/gtest.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 892,
+      "author": {
+        "id": 4611310
+      },
+      "writtenOn": "2026-02-19T00:41:21Z",
+      "side": 1,
+      "message": "Found that GTEST_HAS_ABSL is included in the default build for the gtest library, so makes sense to use absl::strCat. Left the `ifdef` structure for other builds",
+      "parentUuid": "78154c82_b3ff8bd4",
       "range": {
         "startLine": 890,
         "startChar": 4,
